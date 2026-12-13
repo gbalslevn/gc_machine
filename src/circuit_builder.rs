@@ -284,7 +284,7 @@ impl CircuitBuilder {
         while partial_sums.len() > 1 {
             let partial_sum_a = partial_sums.pop_front().unwrap();
             let partial_sum_b = partial_sums.pop_front().unwrap();
-            let adder_block = self.adder(&partial_sum_a, &partial_sum_b, false);
+            let adder_block = self.adder(&partial_sum_a, &partial_sum_b);
             adder_blocks.push(adder_block.clone());
             partial_sums.push_back(adder_block.output); // addition should not produce a 1-carry bit
         }
@@ -294,11 +294,9 @@ impl CircuitBuilder {
         BuildBlock {output: result, builds : multiplier_builds}
     }
 
-    /*
-    Routine implementing addition.
-     */
+   
     pub fn build_adder(&mut self, input_wires_a: &Vec<WireBuild>, input_wires_b: &Vec<WireBuild>) -> BuildBlock {
-        let block = self.adder(&input_wires_a, input_wires_b, true);
+        let block = self.adder(&input_wires_a, input_wires_b); 
         self.set_output_wires(block.output.clone());
         block
     }
@@ -341,7 +339,7 @@ impl CircuitBuilder {
         input_wires
     }
 
-    fn adder(&mut self, input_wires_a: &Vec<WireBuild>, input_wires_b: &Vec<WireBuild>, with_carry : bool) -> BuildBlock {
+    fn adder(&mut self, input_wires_a: &Vec<WireBuild>, input_wires_b: &Vec<WireBuild>) -> BuildBlock {
         let mut result_wires: Vec<WireBuild> = Vec::new();
         let (padded_a, padded_b) = self.pad_input(input_wires_a, input_wires_b);
 
@@ -366,10 +364,6 @@ impl CircuitBuilder {
             let first_and = self.build_gate(a_xor_b.wo(), &carry.wo(), GateType::AND);
             let second_and = self.build_gate(a_wire, b_wire, GateType::AND);
             carry = self.build_gate(first_and.wo(), second_and.wo(), GateType::OR); 
-        }
-        // The last carry bit needs to be appended to the result (though not in the case where we add 1-bit numbers or if we use the adder for multiplication)
-        if input_wires_a.len() != 1 && with_carry {
-            result_wires.push(carry.wo().clone());
         }
         BuildBlock { output: result_wires, builds: self.get_latest_builds() }
     }
