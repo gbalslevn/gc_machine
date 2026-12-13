@@ -1,5 +1,5 @@
 use k256::{PublicKey, SecretKey};
-use num_bigint::{BigUint};
+use num_bigint::{BigInt, BigUint};
 use std::{collections::{HashMap, VecDeque}};
 
 use crate::{
@@ -43,7 +43,7 @@ pub trait Evaluator: Sized {
         circuit_build: &CircuitBuild,
         circuit: &Circuit,
         secret_keys: &Vec<(SecretKey, u8)>,
-    ) -> u32 {
+    ) -> i32 {
         let mut known_wires: HashMap<WireId, BigUint> = HashMap::new(); // id, wire
 
         if secret_keys.len() != circuit.evaluator_input.len() {
@@ -139,7 +139,7 @@ pub trait Evaluator: Sized {
 
     fn create_circuit_input(
         &self,
-        input: &BigUint,
+        input: &BigInt,
         required_bits: u64,
     ) -> (VecDeque<[PublicKey; 2]>, Vec<(SecretKey, u8)>) {
         let mut input_choices = VecDeque::new();
@@ -270,18 +270,22 @@ fn evaluate_builds<E : Evaluator>(builds: &Vec<Build>, material: &Vec<Vec<BigUin
     }
 }
 
-fn interpret_result(result_wires: Vec<BigUint>, output_conversion: &Vec<[(BigUint, u8); 2]>) -> u32 {
-    let mut result : u32 = 0;
+fn interpret_result(result_wires: Vec<BigUint>, output_conversion: &Vec<[(BigUint, u8); 2]>) -> i32 {
+    let mut result : i32 = 0;
     for (index, result_wire) in result_wires.iter().enumerate() {
         if output_conversion[index][1].0 == *result_wire {
-            result += 2u32.pow(index as u32);
+            result |= 1 << index;
         } else {
             if !(output_conversion[index][0].0 == *result_wire) {
                 panic!("NO VALID WIRE IN CONVERSION TABLE FOR WIRE")
             } 
         }
     }
-    result
+    if result_wires.len() == 1 {
+        return result; // a boolean result
+    }
+    let shift = 32 - result_wires.len(); 
+    (result << shift) >> shift // move the signed wire to the signed position in a i32 bit number
 }
 
 fn get_mux_pos(seed: &BigUint, c0_wire: &BigUint, c1_wire: &BigUint) -> usize {

@@ -1,6 +1,6 @@
 use std::{cmp::max, time::Duration};
 
-use num_bigint::ToBigUint;
+use num_bigint::{ToBigInt, ToBigUint};
 
 use crate::{circuit_builder::CircuitBuilder, evaluator::original_evaluator::OriginalEvaluator, garbler::Garbler, gates::{gate_gen::GateGen, original_gate_gen::OriginalGateGen}, peer::Peer};
 
@@ -23,8 +23,8 @@ async fn panics_if_context_not_setup() {
     tokio::time::sleep(Duration::from_millis(200)).await; // Wait for it to connect
 
     // Create a circuit build which both peers in some way agree on
-    let garbler_input = 12.to_biguint().unwrap();
-    let evaluator_input = 12.to_biguint().unwrap();
+    let garbler_input = 12.to_bigint().unwrap();
+    let evaluator_input = 12.to_bigint().unwrap();
     let required_bits = max(&garbler_input, &evaluator_input).bits(); // They somehow know the max amount of bits needed 
     let mut builder = CircuitBuilder::new();
     let (input_a, input_b) = builder.set_input_wires(required_bits);

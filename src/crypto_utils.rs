@@ -18,7 +18,7 @@ pub fn gc_kdf_128(left: &BigUint, right: &BigUint, gate_id: &BigUint) -> BigUint
     bit_result >> 128
 }
 
-pub fn gc_kdf_hg(wire: &BigUint, gate_id: &BigUint) -> BigUint {
+pub fn gc_kdf_hg(wire: &BigUint, gate_id: &BigUint) -> BigUint { // should do a polomorphic solution to choosing the security parameter at some point. E.g. 128 or 256
     let mut hasher = Sha256::new();
     hasher.update(wire.to_bytes_le());
     hasher.update(gate_id.to_bytes_le());

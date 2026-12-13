@@ -23,7 +23,7 @@ pub enum Query {
 pub enum Response {
     Greeting(String),
     EvalInput(VecDeque<[PublicKey; 2]>), 
-    GCResult(u32)
+    GCResult(i32)
 }
 
 #[derive(Clone)]

@@ -22,7 +22,7 @@ use gc_machine::gates::gate_gen::{GateType, GateGen};
 use gc_machine::gates::original_gate_gen::OriginalGateGen;
 use gc_machine::wires::original_wire_gen::OriginalWireGen;
 use gc_machine::{crypto_utils};
-use num_bigint::{BigUint, ToBigUint};
+use num_bigint::{BigInt, BigUint, ToBigInt};
 use gc_machine::wires::wire_gen::WireGen;
 
 #[test]
@@ -76,8 +76,8 @@ async fn can_eval_circuit_over_socket() {
     tokio::time::sleep(Duration::from_secs(1)).await; // Wait for it to connect
 
     // Create a circuit build which both peers in some way has agreed on
-    let garbler_input = 12.to_biguint().unwrap();
-    let evaluator_input = 12.to_biguint().unwrap();
+    let garbler_input = 12.to_bigint().unwrap();
+    let evaluator_input = 12.to_bigint().unwrap();
     let required_bits = max(&garbler_input, &evaluator_input).bits(); // They somehow know the max amount of bits needed 
     let mut builder = CircuitBuilder::new();
     let (garbler_wires, evaluator_wires) = builder.set_input_wires(required_bits);
@@ -118,7 +118,7 @@ async fn can_eval_circuit_remote() {
 
     let cb = circuit!(produce_build);
     let input = 7;
-    garbler_peer.setup_circuit_context(&input.to_biguint().unwrap(), &cb, &cb.required_input_bits).await;
+    garbler_peer.setup_circuit_context(&input.to_bigint().unwrap(), &cb, &cb.required_input_bits).await;
 
     let response = garbler_peer.execute_protocol().await.expect("Execute protocol failed");
     if let Response::GCResult(result) = response {
@@ -138,10 +138,10 @@ fn can_evaluate_is_equal() {
     let mut evaluator = OriginalEvaluator::new();
 
     // true case
-    evaluate_is_equal(1.to_biguint().unwrap(), 1.to_biguint().unwrap(), true, &mut garbler, &mut evaluator);
+    evaluate_is_equal(1.to_bigint().unwrap(), 1.to_bigint().unwrap(), true, &mut garbler, &mut evaluator);
     
     // false case
-    evaluate_is_equal(3.to_biguint().unwrap(), 5.to_biguint().unwrap(), false, &mut garbler, &mut evaluator);
+    evaluate_is_equal(3.to_bigint().unwrap(), 5.to_bigint().unwrap(), false, &mut garbler, &mut evaluator);
 }
 
 // Tests for positive and negative case. Also for when inputs have unequal amount of bits. Should perhaps be split up at some point
@@ -150,27 +150,27 @@ fn can_evaluate_is_equal_circuit_for_all_optimisations() {
     let gate_gen = OriginalGateGen::new();
     let mut garbler = Garbler::new(gate_gen);
     let mut evaluator = OriginalEvaluator::new();
-    evaluate_is_equal(100.to_biguint().unwrap(), 100.to_biguint().unwrap(), true, &mut garbler, &mut evaluator);
+    evaluate_is_equal(100.to_bigint().unwrap(), 100.to_bigint().unwrap(), true, &mut garbler, &mut evaluator);
 
     let gate_gen = PointAndPermuteGateGen::new();
     let mut garbler = Garbler::new(gate_gen);
     let mut evaluator = PointAndPermuteEvaluator::new();
-    evaluate_is_equal(100.to_biguint().unwrap(), 100.to_biguint().unwrap(), true, &mut garbler, &mut evaluator);
+    evaluate_is_equal(100.to_bigint().unwrap(), 100.to_bigint().unwrap(), true, &mut garbler, &mut evaluator);
 
     let gate_gen = GRR3GateGen::new();
     let mut garbler = Garbler::new(gate_gen);
     let mut evaluator = GRR3Evaluator::new();
-    evaluate_is_equal(100.to_biguint().unwrap(), 100.to_biguint().unwrap(), true, &mut garbler, &mut evaluator);
+    evaluate_is_equal(100.to_bigint().unwrap(), 100.to_bigint().unwrap(), true, &mut garbler, &mut evaluator);
 
     let gate_gen = FreeXORGateGen::new();
     let mut garbler = Garbler::new(gate_gen);
     let mut evaluator = FreeXOREvaluator::new();
-    evaluate_is_equal(100.to_biguint().unwrap(), 100.to_biguint().unwrap(), true, &mut garbler, &mut evaluator);
+    evaluate_is_equal(100.to_bigint().unwrap(), 100.to_bigint().unwrap(), true, &mut garbler, &mut evaluator);
 
     let gate_gen = HalfGatesGateGen::new();
     let mut garbler = Garbler::new(gate_gen);
     let mut evaluator = HalfGatesEvaluator::new();
-    evaluate_is_equal(100.to_biguint().unwrap(), 100.to_biguint().unwrap(), true, &mut garbler, &mut evaluator);
+    evaluate_is_equal(100.to_bigint().unwrap(), 100.to_bigint().unwrap(), true, &mut garbler, &mut evaluator);
 }
 
 #[test] 
@@ -192,8 +192,8 @@ fn can_evaulate_naive_if_circuit() {
     // **** Evaluate for true case ****
     let a = 32;
     let b = 32;
-    let garbler_input_choices = garbler.create_circuit_input(&a.to_biguint().unwrap(), required_bits);
-    let (evaluator_input_choices, evaluator_decrypt_values) = evaluator.create_circuit_input(&b.to_biguint().unwrap(), required_bits);
+    let garbler_input_choices = garbler.create_circuit_input(&a.to_bigint().unwrap(), required_bits);
+    let (evaluator_input_choices, evaluator_decrypt_values) = evaluator.create_circuit_input(&b.to_bigint().unwrap(), required_bits);
     // Garbler create circuit
     let circuit = garbler.create_circuit(&circuit_build, &garbler_input_choices, &evaluator_input_choices);
     // Evaluator evaluates circuit. We expect true to return as a = b
@@ -203,8 +203,8 @@ fn can_evaulate_naive_if_circuit() {
     // **** Evaluate for false case ****
     let c = 15;
     let d = 32;
-    let garbler_input_choices = garbler.create_circuit_input(&c.to_biguint().unwrap(), required_bits);
-    let (evaluator_input_choices, evaluator_decrypt_values) = evaluator.create_circuit_input(&d.to_biguint().unwrap(), required_bits);
+    let garbler_input_choices = garbler.create_circuit_input(&c.to_bigint().unwrap(), required_bits);
+    let (evaluator_input_choices, evaluator_decrypt_values) = evaluator.create_circuit_input(&d.to_bigint().unwrap(), required_bits);
     // Garbler create circuit
     let circuit = garbler.create_circuit(&circuit_build, &garbler_input_choices, &evaluator_input_choices);
     // Evaluator evaluates circuit. We expect false to return as c != d
@@ -230,26 +230,26 @@ fn can_evaluate_stacked_if_circuit() {
     let circuit_build = circuit_builder.get_circuit_build();
 
     // **** Evaluate for true case ****
-    let a = 32.to_biguint().unwrap();
-    let b = 32.to_biguint().unwrap();
+    let a = 32.to_bigint().unwrap();
+    let b = 32.to_bigint().unwrap();
     let garbler_input_choices = garbler.create_circuit_input(&a, required_bits);
     let (evaluator_input_choices, evaluator_decrypt_values) = evaluator.create_circuit_input(&b, required_bits);
     // Garbler create circuit
     let circuit = garbler.create_circuit(&circuit_build, &garbler_input_choices, &evaluator_input_choices);
     // Evaluator evaluates circuit. We expect true to return as a = b
     let result = evaluator.evaluate_circuit(&circuit_build, &circuit, &evaluator_decrypt_values);
-    assert_eq!(result, true as u32);
+    assert_eq!(result, true as i32);
     
     // **** Evaluate for false case ****
-    let c = 15.to_biguint().unwrap();
-    let d = 32.to_biguint().unwrap();
+    let c = 15.to_bigint().unwrap();
+    let d = 32.to_bigint().unwrap();
     let garbler_input_choices = garbler.create_circuit_input(&c, required_bits);
     let (evaluator_input_choices, evaluator_decrypt_values) = evaluator.create_circuit_input(&d, required_bits);
     // Garbler create circuit
     let circuit = garbler.create_circuit(&circuit_build, &garbler_input_choices, &evaluator_input_choices);
     // Evaluator evaluates circuit. We expect false to return as c != d
     let result = evaluator.evaluate_circuit(&circuit_build, &circuit, &evaluator_decrypt_values);
-    assert_eq!(result, false as u32) 
+    assert_eq!(result, false as i32) 
 }
 
 #[test]
@@ -271,22 +271,22 @@ fn can_evaluate_stacked_if_with_adder_and_mul_circuit() {
     let circuit_build = circuit_builder.get_circuit_build();
 
     // **** Evaluate for true case ****
-    let a = 21.to_biguint().unwrap();
-    let b = 21.to_biguint().unwrap();
+    let a = 21.to_bigint().unwrap();
+    let b = 21.to_bigint().unwrap();
     let garbler_input_choices = garbler.create_circuit_input(&a, required_bits);
     let (evaluator_input_choices, evaluator_decrypt_values) = evaluator.create_circuit_input(&b, required_bits);
     let circuit = garbler.create_circuit(&circuit_build, &garbler_input_choices, &evaluator_input_choices);
     let result = evaluator.evaluate_circuit(&circuit_build, &circuit, &evaluator_decrypt_values);
-    assert_eq!(result.to_biguint().unwrap(), a*b);
+    assert_eq!(result.to_bigint().unwrap(), a*b);
     
     // **** Evaluate for false case ****
-    let c = 80.to_biguint().unwrap();
-    let d = 74.to_biguint().unwrap();
+    let c = 80.to_bigint().unwrap();
+    let d = 74.to_bigint().unwrap();
     let garbler_input_choices = garbler.create_circuit_input(&c, required_bits);
     let (evaluator_input_choices, evaluator_decrypt_values) = evaluator.create_circuit_input(&d, required_bits);
     let circuit = garbler.create_circuit(&circuit_build, &garbler_input_choices, &evaluator_input_choices);
     let result = evaluator.evaluate_circuit(&circuit_build, &circuit, &evaluator_decrypt_values);
-    assert_eq!(result.to_biguint().unwrap(), c+d) 
+    assert_eq!(result.to_bigint().unwrap(), c+d) 
 }
 
 #[test]
@@ -307,22 +307,22 @@ fn can_evaluate_nested_stacked_if() {
     let circuit_build = circuit_builder.get_circuit_build();
 
     // **** Evaluate for true case ****
-    let a = 18.to_biguint().unwrap();
-    let b = 18.to_biguint().unwrap();
+    let a = 18.to_bigint().unwrap();
+    let b = 18.to_bigint().unwrap();
     let garbler_input_choices = garbler.create_circuit_input(&a, required_bits);
     let (evaluator_input_choices, evaluator_decrypt_values) = evaluator.create_circuit_input(&b, required_bits);
     let circuit = garbler.create_circuit(&circuit_build, &garbler_input_choices, &evaluator_input_choices);
     let result = evaluator.evaluate_circuit(&circuit_build, &circuit, &evaluator_decrypt_values);
-    assert_eq!(result.to_biguint().unwrap(), a+b); 
+    assert_eq!(result.to_bigint().unwrap(), a+b); 
     
     // **** Evaluate for false case ****
-    let c = 100.to_biguint().unwrap();
-    let d = 2.to_biguint().unwrap();
+    let c = 100.to_bigint().unwrap();
+    let d = 2.to_bigint().unwrap();
     let garbler_input_choices = garbler.create_circuit_input(&c, required_bits);
     let (evaluator_input_choices, evaluator_decrypt_values) = evaluator.create_circuit_input(&d, required_bits);
     let circuit = garbler.create_circuit(&circuit_build, &garbler_input_choices, &evaluator_input_choices);
     let result = evaluator.evaluate_circuit(&circuit_build, &circuit, &evaluator_decrypt_values);
-    assert_eq!(result.to_biguint().unwrap(), c.clone()+d) 
+    assert_eq!(result.to_bigint().unwrap(), c.clone()+d) 
 }
 
 #[test]
@@ -334,14 +334,16 @@ fn can_evaluate_variables() {
 
     // Add two variables
     let a = 422;
-    let a_block = circuit_builder.build_variable(a.to_biguint().unwrap().to_bytes_le());
+    let (_, a_value) = a.to_bigint().unwrap().to_bytes_le();
+    let a_block = circuit_builder.build_variable(a_value);
     let b = 4352;
-    let b_block = circuit_builder.build_variable(b.to_biguint().unwrap().to_bytes_le());
+    let (_, b_value) = b.to_bigint().unwrap().to_bytes_le();
+    let b_block = circuit_builder.build_variable(b_value);
     circuit_builder.build_adder(&a_block.output, &b_block.output);
     circuit_builder.set_input_wires(1); // we have to set to avoid failing, should make a method which initiates a new circuitbuild with a specific input length instead
     let circuit_build = circuit_builder.get_circuit_build();
-    let garbler_input = garbler.create_circuit_input(&0.to_biguint().unwrap(), 1);
-    let (evaluator_input, secret_keys) = evaluator.create_circuit_input(&0.to_biguint().unwrap(), 1);
+    let garbler_input = garbler.create_circuit_input(&0.to_bigint().unwrap(), 1);
+    let (evaluator_input, secret_keys) = evaluator.create_circuit_input(&0.to_bigint().unwrap(), 1);
 
     let circuit = garbler.create_circuit(&circuit_build, &garbler_input, &evaluator_input);
     let result = evaluator.evaluate_circuit(&circuit_build, &circuit, &secret_keys);
@@ -356,9 +358,9 @@ fn evaluate_adder() {
     let mut evaluator = OriginalEvaluator::new();
     let mut circuit_builder = CircuitBuilder::new();
 
-    let a = 123.to_biguint().unwrap();
-    let b = 45678.to_biguint().unwrap();
-    let required_bits = max(a.bits(), b.bits());
+    let a = 123.to_bigint().unwrap();
+    let b = 45678.to_bigint().unwrap();
+    let required_bits = max(a.bits(), b.bits()) + 1;
 
     let (input_wires_garbler, input_wires_evaluator) = circuit_builder.set_input_wires(required_bits);
 
@@ -377,7 +379,38 @@ fn evaluate_adder() {
     // Evaluate circuit
     let result = evaluator.evaluate_circuit(&circuit_build, &circuit, &evaluator_decrypt_values);
 
-    assert_eq!(result, 45801);
+    assert_eq!(result, 123+45678);
+}
+
+#[test]
+fn evaluate_adder_with_negative_number() {
+    let gate_gen = OriginalGateGen::new();
+    let mut garbler = Garbler::new(gate_gen);
+    let mut evaluator = OriginalEvaluator::new();
+    let mut circuit_builder = CircuitBuilder::new();
+
+    let a = 123.to_bigint().unwrap();
+    let b = -45678.to_bigint().unwrap();
+    let required_bits = max(a.bits(), b.bits()) + 1;
+
+    let (input_wires_garbler, input_wires_evaluator) = circuit_builder.set_input_wires(required_bits);
+
+    circuit_builder.build_adder(&input_wires_garbler, &input_wires_evaluator);
+    let circuit_build = circuit_builder.get_circuit_build();
+
+    // Garbler input
+    let garbler_input_choices = garbler.create_circuit_input(&a, required_bits);
+
+    // Evaluator input
+    let (evaluator_input_choices, evaluator_decrypt_values) = evaluator.create_circuit_input(&b, required_bits);
+
+    // Garble circuit
+    let circuit = garbler.create_circuit(&circuit_build, &garbler_input_choices, &evaluator_input_choices);
+
+    // Evaluate circuit
+    let result = evaluator.evaluate_circuit(&circuit_build, &circuit, &evaluator_decrypt_values);
+
+    assert_eq!(result, 123-45678);
 }
 
 #[test]
@@ -387,8 +420,8 @@ fn evaluate_multiplier() {
     let mut evaluator = OriginalEvaluator::new();
     let mut circuit_builder = CircuitBuilder::new();
 
-    let a = 1234.to_biguint().unwrap();
-    let b = 1234.to_biguint().unwrap();
+    let a = 1234.to_bigint().unwrap();
+    let b = 1234.to_bigint().unwrap();
     let required_bits = max(a.bits(), b.bits());
 
     let (garbler_wires, evaluator_wires) = circuit_builder.set_input_wires(required_bits);
@@ -420,8 +453,8 @@ fn can_add_numbers_of_unequal_bitlength() {
     let mut evaluator = OriginalEvaluator::new();
     let mut circuit_builder = CircuitBuilder::new();
 
-    let one_bit_number = 0.to_biguint().unwrap(); 
-    let two_bit_number = 2.to_biguint().unwrap(); 
+    let one_bit_number = 0.to_bigint().unwrap(); 
+    let two_bit_number = 2.to_bigint().unwrap(); 
     let required_bits = max(one_bit_number.bits(), two_bit_number.bits());
 
     let (input_wires_garbler, input_wires_evaluator) = circuit_builder.set_input_wires(required_bits);
@@ -442,7 +475,7 @@ fn can_add_numbers_of_unequal_bitlength() {
     // Evaluate circuit
     let result = evaluator.evaluate_circuit(&circuit_build, &circuit, &evaluator_decrypt_values);
 
-    assert_eq!(result.to_biguint().unwrap(), two_bit_number);
+    assert_eq!(result.to_bigint().unwrap(), two_bit_number);
 }
 
 #[test]
@@ -455,9 +488,9 @@ fn can_evaluate_fn_circuit() {
     
     // First if true, second if true
     let a = function_variable;
-    let garblers_input = garbler.create_circuit_input(&a.to_biguint().unwrap(), circuit_build.required_input_bits);
+    let garblers_input = garbler.create_circuit_input(&a.to_bigint().unwrap(), circuit_build.required_input_bits);
     let b = function_variable;
-    let (evaluators_input, secret_keys) = evaluator.create_circuit_input(&b.to_biguint().unwrap(), circuit_build.required_input_bits);
+    let (evaluators_input, secret_keys) = evaluator.create_circuit_input(&b.to_bigint().unwrap(), circuit_build.required_input_bits);
 
     let circuit = garbler.create_circuit(&circuit_build, &garblers_input, &evaluators_input);
     let result = evaluator.evaluate_circuit(&circuit_build, &circuit, &secret_keys);
@@ -465,9 +498,9 @@ fn can_evaluate_fn_circuit() {
 
     // First if true, second if false
     let a = 10;
-    let garblers_input = garbler.create_circuit_input(&a.to_biguint().unwrap(), circuit_build.required_input_bits);
+    let garblers_input = garbler.create_circuit_input(&a.to_bigint().unwrap(), circuit_build.required_input_bits);
     let b = 10;
-    let (evaluators_input, secret_keys) = evaluator.create_circuit_input(&b.to_biguint().unwrap(), circuit_build.required_input_bits);
+    let (evaluators_input, secret_keys) = evaluator.create_circuit_input(&b.to_bigint().unwrap(), circuit_build.required_input_bits);
     assert_eq!(result, function_variable);
 
     let circuit = garbler.create_circuit(&circuit_build, &garblers_input, &evaluators_input);
@@ -476,9 +509,9 @@ fn can_evaluate_fn_circuit() {
 
     // First if false, second if true
     let a = function_variable;
-    let garblers_input = garbler.create_circuit_input(&a.to_biguint().unwrap(), circuit_build.required_input_bits);
+    let garblers_input = garbler.create_circuit_input(&a.to_bigint().unwrap(), circuit_build.required_input_bits);
     let b = 203;
-    let (evaluators_input, secret_keys) = evaluator.create_circuit_input(&b.to_biguint().unwrap(), circuit_build.required_input_bits);
+    let (evaluators_input, secret_keys) = evaluator.create_circuit_input(&b.to_bigint().unwrap(), circuit_build.required_input_bits);
 
     let circuit = garbler.create_circuit(&circuit_build, &garblers_input, &evaluators_input);
     let result = evaluator.evaluate_circuit(&circuit_build, &circuit, &secret_keys);
@@ -486,9 +519,9 @@ fn can_evaluate_fn_circuit() {
 
     // First if false, second if false
     let a = 35;
-    let garblers_input = garbler.create_circuit_input(&a.to_biguint().unwrap(), circuit_build.required_input_bits);
+    let garblers_input = garbler.create_circuit_input(&a.to_bigint().unwrap(), circuit_build.required_input_bits);
     let b = 203;
-    let (evaluators_input, secret_keys) = evaluator.create_circuit_input(&b.to_biguint().unwrap(), circuit_build.required_input_bits);
+    let (evaluators_input, secret_keys) = evaluator.create_circuit_input(&b.to_bigint().unwrap(), circuit_build.required_input_bits);
 
     let circuit = garbler.create_circuit(&circuit_build, &garblers_input, &evaluators_input);
     let result = evaluator.evaluate_circuit(&circuit_build, &circuit, &secret_keys);
@@ -514,7 +547,7 @@ fn produce_function_with_macro(garbler_input : usize, evaluator_intput : usize) 
 }
 
 #[track_caller]
-fn evaluate_is_equal<G, E>(a : BigUint, b : BigUint, expected_result : bool, garbler : &mut Garbler<G>, evaluator : &mut E) where G: GateGen, E: Evaluator, {
+fn evaluate_is_equal<G, E>(a : BigInt, b : BigInt, expected_result : bool, garbler : &mut Garbler<G>, evaluator : &mut E) where G: GateGen, E: Evaluator, {
     // Garbler's and Evaluator's input
     let required_bits = max(a.bits(), b.bits());
     let mut circuit_builder = CircuitBuilder::new();
@@ -531,7 +564,7 @@ fn evaluate_is_equal<G, E>(a : BigUint, b : BigUint, expected_result : bool, gar
     let circuit = garbler.create_circuit(&circuit_build, &garbler_input_choices, &evaluator_input_choices);
     let result = evaluator.evaluate_circuit(&circuit_build, &circuit, &evaluator_decrypt_values);
 
-    assert_eq!(result, expected_result as u32);
+    assert_eq!(result, expected_result as i32);
 }
 
 async fn get_peer<G, E>(gate_gen : G, evaluator : E, with_logging : bool) -> Arc<Peer<G, E>> where

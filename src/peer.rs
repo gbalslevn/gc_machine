@@ -3,7 +3,7 @@ use std::{collections::{VecDeque}, error::Error, sync::Arc};
 use futures::{AsyncReadExt, AsyncWriteExt, StreamExt, lock::Mutex};
 use k256::{PublicKey, SecretKey};
 use libp2p::{Multiaddr, PeerId, Stream};
-use num_bigint::BigUint;
+use num_bigint::{BigInt};
 use tracing::level_filters::LevelFilter;
 use tracing_subscriber::EnvFilter;
 
@@ -20,7 +20,7 @@ pub struct Peer<G : GateGen, E : Evaluator> {
 #[derive(Clone)]
 // Holds values needed to execute the protocol
 pub struct CircuitContext {
-    input : BigUint,
+    input : BigInt,
     build : CircuitBuild,
     required_bits : u64,
     evaluator_keys : Vec<(SecretKey, u8)>
@@ -54,7 +54,7 @@ impl <G : GateGen, E : Evaluator> Peer<G, E> where
     }
 
     // Sets the circuit context, which input the peer wants to provide and what the circuitbuild it wants to evaluate, which is neccesary before each protocol execution. 
-    pub async fn setup_circuit_context(&self, input : &BigUint, build : &CircuitBuild, required_bits : &u64) {
+    pub async fn setup_circuit_context(&self, input : &BigInt, build : &CircuitBuild, required_bits : &u64) {
         let context = CircuitContext { input: input.clone(), build: build.clone(), required_bits: required_bits.clone(), evaluator_keys : vec![] };
         let mut current_context = self.context.lock().await;
         *current_context = Some(context);
@@ -83,12 +83,12 @@ impl <G : GateGen, E : Evaluator> Peer<G, E> where
         }
     }
 
-    pub async fn create_garbler_input(&self, input : &BigUint, required_bits : u64) -> VecDeque<u8> {
+    pub async fn create_garbler_input(&self, input : &BigInt, required_bits : u64) -> VecDeque<u8> {
         let garbler = self.garbler.lock().await;
         garbler.create_circuit_input(input, required_bits)
     }
 
-    pub async fn create_evaluator_input(&self, input : &BigUint, required_bits : u64) -> (VecDeque<[PublicKey; 2]>, Vec<(SecretKey, u8)>) {
+    pub async fn create_evaluator_input(&self, input : &BigInt, required_bits : u64) -> (VecDeque<[PublicKey; 2]>, Vec<(SecretKey, u8)>) {
         let evaluator = self.evaluator.lock().await;
         evaluator.create_circuit_input(input, required_bits)
     }
