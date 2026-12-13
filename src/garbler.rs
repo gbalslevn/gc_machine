@@ -8,7 +8,7 @@ use crate::gates::half_gates_gate_gen::HalfGatesGateGen;
 use crate::{circuit_builder::CircuitBuild,gates::gate_gen::GateGen,ot::eg_elliptic::{self, CipherText},wires::wire_gen::{Wire, WireGen},
 };
 use k256::PublicKey;
-use num_bigint::{BigUint};
+use num_bigint::{BigInt, BigUint};
 use rand_chacha::ChaCha20Rng;
 use serde::{Deserialize, Serialize};
 use crate::evaluator::half_gates_evaluator::HalfGatesEvaluator;
@@ -246,7 +246,7 @@ impl<G: GateGen> Garbler<G> {
     }
 
     // perhaps use bytes as input instead
-    pub fn create_circuit_input(&self, input: &BigUint, required_bits: u64) -> VecDeque<u8> {
+    pub fn create_circuit_input(&self, input: &BigInt, required_bits: u64) -> VecDeque<u8> {
         let mut list = VecDeque::new();
         for i in 0..required_bits {
             let bit = input.bit(i) as u8;
